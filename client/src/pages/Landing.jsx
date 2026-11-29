@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import LangSwitch from '../components/LangSwitch.jsx'
@@ -28,10 +28,30 @@ function Welcome({ words }) {
   return <div key={i} aria-hidden="true" className="oma-word h-[1.4em] font-hand text-[34px] font-semibold leading-[1.4] text-rose">{words[i]}</div>
 }
 
+// Adds .is-in when the element scrolls into view (once), for the step animation.
+function useReveal() {
+  const ref = useRef(null)
+  const [inView, setInView] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) { setInView(true); return }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect() } }, { threshold: 0.3 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return [ref, inView]
+}
+const STEP_ICONS = [
+  'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3',
+  'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M9 15l2 2 4-4',
+  'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',
+]
+
 export default function Landing() {
   const { t } = useT()
   const [open, setOpen] = useState(0)
   const L = (k) => t(`landing.${k}`)
+  const [stepsRef, stepsIn] = useReveal()
   const navLink = 'flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold text-ink no-underline hover:bg-blush hover:text-rose'
 
   return (
@@ -93,7 +113,7 @@ export default function Landing() {
             <p className="m-0 max-w-lg text-[1.12rem] leading-relaxed text-muted">{L('liveBody')}</p>
           </div>
           <div className="flex flex-[1_1_300px] flex-col items-center gap-3">
-            <p className="m-0 max-w-[320px] -rotate-2 text-center font-hand text-2xl font-semibold leading-tight text-rose">(You fit switch am to English, Yoruba, Igbo or Hausa — na Wazobia we be!)</p>
+            <p className="m-0 max-w-[320px] -rotate-2 text-center font-hand text-2xl font-semibold leading-tight text-rose">(You fit switch am to English or Pidgin!)</p>
             <div role="img" aria-label="Example of a live ticket in the ỌMA app, shown in Pidgin" className="box-border flex w-[300px] flex-col gap-3 rounded-[36px] border-[10px] border-ink bg-white px-4 pb-5 pt-4.5">
               <span className="self-start rounded-full bg-blush px-2.5 py-0.5 text-[11px] font-bold text-rose">Pidgin</span>
               <div className="text-[13px] text-muted">Good afternoon o,</div>
@@ -105,7 +125,7 @@ export default function Landing() {
                   <div className="flex-1 rounded-[10px] bg-white/10 px-2.5 py-2"><div className="font-display text-[26px] font-extrabold leading-none">4th</div><div className="text-[11px] text-rose-tint">for line</div></div>
                   <div className="flex-1 rounded-[10px] bg-white/10 px-2.5 py-2"><div className="font-display text-[26px] font-extrabold leading-none">~25m</div><div className="text-[11px] text-rose-tint">e remain</div></div>
                 </div>
-                <div className="rounded-[10px] bg-plum-soft p-2 text-center text-[13px] font-bold text-plum-deep">Reach clinic before 11:20 am</div>
+                <div className="rounded-[10px] bg-plum-soft p-2 text-center text-[13px] font-bold text-plum-deep">Your time: 11:20 – 11:55 am</div>
               </div>
               <div className="flex items-center gap-2.5 rounded-[14px] border border-line bg-white px-3 py-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush text-rose">
@@ -130,10 +150,13 @@ export default function Landing() {
       <section id="how" className={`${wrap} pb-8 pt-[72px]`}>
         <span className={kicker}>{L('howKicker')}</span>
         <h2 className={`${h2} mt-2`}>{L('howTitle')}</h2>
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
+        <div ref={stepsRef} className={`oma-steps relative mt-7 grid gap-4 md:grid-cols-3 ${stepsIn ? 'is-in' : ''}`}>
+          {/* the line that draws from step 1 to step 3 */}
+          <span aria-hidden="true" className="oma-steps-line pointer-events-none absolute left-[16.6%] right-[16.6%] top-[52px] z-[1] hidden h-1 rounded-full bg-rose-tint md:block"><span className="block h-full rounded-full bg-rose" /></span>
           {L('steps').map((s, i) => (
-            <article key={s.title} className={`${card} flex flex-col gap-3 p-[30px]`}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blush font-display text-xl font-extrabold text-rose">{i + 1}</span>
+            <article key={s.title} style={{ '--d': `${i * 0.35}s` }} className={`oma-step ${card} relative flex flex-col items-center gap-3 p-[30px] text-center`}>
+              <span className="oma-step-num relative z-[2] flex h-12 w-12 items-center justify-center rounded-full bg-rose font-display text-xl font-extrabold text-white shadow-[0_0_0_6px_#fcebf2]">{i + 1}</span>
+              <svg className="oma-step-icon text-plum" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STEP_ICONS[i]} /></svg>
               <h3 className="m-0 text-[1.3rem] font-extrabold">{s.title}</h3>
               <p className="m-0 text-base leading-relaxed text-muted">{s.body}</p>
             </article>
