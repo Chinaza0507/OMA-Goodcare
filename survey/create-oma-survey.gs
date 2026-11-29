@@ -126,3 +126,11 @@ function updateOmaSurvey2() {
   }
   form.getItems().forEach((i, n) => Logger.log((n + 1) + '. ' + i.getTitle()));
 }
+
+// Third update (same link): question 4 asks about missing anything important, not only work or school.
+function updateOmaSurvey3() {
+  const form = FormApp.openById('1GqSNEB8nghsxHpxJRq4_3QY2VRLbEKTVjYeEvspx3RQ');
+  const q = form.getItems().find((i) => i.getTitle().indexOf('Have you ever missed') === 0);
+  if (q) q.setTitle('Have you ever missed something important (work, school, lectures or other plans) or lost your whole day because of waiting at the hospital?');
+  form.getItems().forEach((i, n) => Logger.log((n + 1) + '. ' + i.getTitle()));
+}
