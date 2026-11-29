@@ -41,11 +41,68 @@ function useReveal() {
   }, [])
   return [ref, inView]
 }
-const STEP_ICONS = [
-  'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3',
-  'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 10h18M9 15l2 2 4-4',
-  'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',
-]
+// Tiny pieces of the real app that play once when the "three steps" scroll into view.
+function StepMoment({ i, m }) {
+  const box = 'oma-moment relative flex h-[118px] w-full flex-col justify-center gap-2 overflow-hidden rounded-2xl bg-cream px-4 ring-1 ring-line'
+  if (i === 0) return (
+    <div className={box} aria-hidden="true">
+      <div className="flex h-9 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm text-ink">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="shrink-0 text-muted"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3" /></svg>
+        <span className="oma-type font-semibold">{m.search}</span><span className="oma-caret h-4 w-px bg-ink" />
+      </div>
+      <div className="oma-slide flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-left ring-1 ring-line">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-plum-tint text-plum"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 6v6M9 9h6M4 21V8l8-5 8 5v13" /></svg></span>
+        <span className="min-w-0 truncate text-[13px] font-bold">{m.hospital}</span>
+      </div>
+    </div>
+  )
+  if (i === 1) return (
+    <div className={box} aria-hidden="true">
+      <div className="grid grid-cols-3 gap-1.5">
+        {['9:45', '10:20', '10:55'].map((x, k) => (
+          <span key={x} className={`flex h-10 items-center justify-center rounded-lg border-[1.5px] text-[13px] font-semibold ${k === 1 ? 'oma-pick' : 'border-line bg-white text-ink'}`}>{x}</span>
+        ))}
+      </div>
+      <div className="oma-confirm mx-auto flex items-center gap-1.5 rounded-full bg-plum px-3 py-1 text-xs font-bold text-white">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+        {m.booked}
+      </div>
+    </div>
+  )
+  return (
+    <div className={`${box} items-center bg-rose !ring-0 text-white`} aria-hidden="true">
+      <span className="text-[11px] font-semibold uppercase tracking-wide text-rose-tint">{m.ticket}</span>
+      <span className="relative h-9 w-full">
+        {[3, 2, 1].map((n, k) => (
+          <span key={n} style={{ '--k': k }} className="oma-count absolute inset-0 flex items-center justify-center whitespace-nowrap font-display text-xl font-extrabold">{n} {m.ahead}</span>
+        ))}
+        <span className="oma-turn absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap font-display text-xl font-extrabold">
+          <svg className="oma-bell" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0" /></svg>
+          {m.turn}
+        </span>
+      </span>
+    </div>
+  )
+}
+
+// One step card. On a laptop the three play one after another; on a phone each plays when you scroll to it.
+function StepCard({ i, s, m, wide }) {
+  const [ref, inView] = useReveal()
+  const isWide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 768px)').matches
+  const on = isWide ? wide : inView
+  return (
+    <article ref={ref} style={{ '--d': `${isWide ? i * 0.9 : 0}s` }} className={`oma-steps rounded-[22px] border border-line bg-white ${on ? 'is-in' : ''}`}>
+      <div className="oma-step flex h-full flex-col gap-3 p-6">
+        <StepMoment i={i} m={m} />
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blush font-display text-base font-extrabold text-rose">{i + 1}</span>
+          <h3 className="m-0 text-[1.2rem] font-extrabold">{s.title}</h3>
+        </span>
+        <p className="m-0 text-base leading-relaxed text-muted">{s.body}</p>
+      </div>
+    </article>
+  )
+}
 
 export default function Landing() {
   const { t } = useT()
@@ -150,17 +207,8 @@ export default function Landing() {
       <section id="how" className={`${wrap} pb-8 pt-[72px]`}>
         <span className={kicker}>{L('howKicker')}</span>
         <h2 className={`${h2} mt-2`}>{L('howTitle')}</h2>
-        <div ref={stepsRef} className={`oma-steps relative mt-7 grid gap-4 md:grid-cols-3 ${stepsIn ? 'is-in' : ''}`}>
-          {/* the line that draws from step 1 to step 3 */}
-          <span aria-hidden="true" className="oma-steps-line pointer-events-none absolute left-[16.6%] right-[16.6%] top-[52px] z-[1] hidden h-1 rounded-full bg-rose-tint md:block"><span className="block h-full rounded-full bg-rose" /></span>
-          {L('steps').map((s, i) => (
-            <article key={s.title} style={{ '--d': `${i * 0.35}s` }} className={`oma-step ${card} relative flex flex-col items-center gap-3 p-[30px] text-center`}>
-              <span className="oma-step-num relative z-[2] flex h-12 w-12 items-center justify-center rounded-full bg-rose font-display text-xl font-extrabold text-white shadow-[0_0_0_6px_#fcebf2]">{i + 1}</span>
-              <svg className="oma-step-icon text-plum" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STEP_ICONS[i]} /></svg>
-              <h3 className="m-0 text-[1.3rem] font-extrabold">{s.title}</h3>
-              <p className="m-0 text-base leading-relaxed text-muted">{s.body}</p>
-            </article>
-          ))}
+        <div ref={stepsRef} className="mt-7 grid gap-4 md:grid-cols-3">
+          {L('steps').map((s, i) => <StepCard key={s.title} i={i} s={s} m={L('moment')} wide={stepsIn} />)}
         </div>
       </section>
 

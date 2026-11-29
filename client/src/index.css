@@ -48,22 +48,34 @@ input:focus:not(.no-ring) { outline: 3px solid var(--color-plum-soft); outline-o
 .oma-heart { transform-box: fill-box; transform-origin: center; animation: omaPulse 2.4s 1.8s ease-in-out infinite; }
 .oma-coin { animation: omaCoin 2.1s ease-in infinite; }
 .oma-word { animation: omaWord .5s ease-out both; }
-/* Landing "three steps": cards rise in one after another, the number pops, the line draws across, the bell rings. */
-@keyframes omaPop { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
-@keyframes omaGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes omaRing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+/* Landing "three steps": each card plays a tiny piece of the app once, one card after another. */
+@keyframes omaType { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes omaBlink { 50% { opacity: 0; } }
+@keyframes omaSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes omaPick { to { background: #8c1d52; border-color: #8c1d52; color: #fff; transform: scale(1.06); } }
+@keyframes omaCount { 0% { opacity: 0; transform: translateY(10px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes omaRing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(16deg); } 40% { transform: rotate(-14deg); } 60% { transform: rotate(9deg); } 80% { transform: rotate(-5deg); } }
 .oma-steps .oma-step { opacity: 0; transform: translateY(18px); }
-.oma-steps-line > span { transform: scaleX(0); transform-origin: left; }
+.oma-steps .oma-type { clip-path: inset(0 100% 0 0); }
+.oma-steps .oma-slide, .oma-steps .oma-confirm, .oma-steps .oma-count, .oma-steps .oma-turn { opacity: 0; }
+.oma-steps .oma-pick { border-color: #ebd6e1; background: #fff; color: #22121c; }
 .oma-steps.is-in .oma-step { animation: omaRise .6s ease-out var(--d) both; }
-.oma-steps.is-in .oma-step-num { animation: omaPop .5s ease-out calc(var(--d) + .15s) both; }
-.oma-steps.is-in .oma-steps-line > span { animation: omaGrow 1.1s ease-in-out .2s both; }
-.oma-steps.is-in .oma-step:last-child .oma-step-icon { animation: omaRing 1s ease-in-out 1.3s 2; transform-origin: 50% 10%; }
+.oma-steps.is-in .oma-type { animation: omaType .9s steps(6, end) calc(var(--d) + .5s) both; }
+.oma-steps.is-in .oma-caret { animation: omaBlink .8s step-end calc(var(--d) + .5s) 4; }
+.oma-steps.is-in .oma-slide { animation: omaSlideIn .5s ease-out calc(var(--d) + 1.5s) both; }
+.oma-steps.is-in .oma-pick { animation: omaPick .35s ease-out calc(var(--d) + .9s) both; }
+.oma-steps.is-in .oma-confirm { animation: omaSlideIn .4s ease-out calc(var(--d) + 1.4s) both; }
+.oma-steps.is-in .oma-count { animation: omaCount .9s ease-in-out calc(var(--d) + .5s + var(--k) * .9s) both; }
+.oma-steps.is-in .oma-turn { animation: omaSlideIn .4s ease-out calc(var(--d) + 3.2s) both; }
+.oma-steps.is-in .oma-bell { animation: omaRing 1s ease-in-out calc(var(--d) + 3.4s) 2; transform-origin: 50% 10%; }
 @keyframes omaFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .oma-float { animation: omaFloat 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .oma-symbol, .oma-tag, .oma-line, .oma-heart, .oma-coin, .oma-word, .oma-float { animation: none; }
-  .oma-steps .oma-step, .oma-steps.is-in .oma-step, .oma-steps.is-in .oma-step-num, .oma-steps.is-in .oma-step-icon { animation: none; opacity: 1; transform: none; }
-  .oma-steps-line > span, .oma-steps.is-in .oma-steps-line > span { animation: none; transform: none; }
+  .oma-steps *, .oma-steps .oma-step { animation: none !important; }
+  .oma-steps .oma-step, .oma-steps .oma-slide, .oma-steps .oma-confirm, .oma-steps .oma-turn { opacity: 1; transform: none; }
+  .oma-steps .oma-type { clip-path: none; }
+  .oma-steps .oma-pick { background: #8c1d52; border-color: #8c1d52; color: #fff; }
   .oma-write { animation: none; fill-opacity: 1; stroke-width: 0; stroke-dashoffset: 0; }
 }
 

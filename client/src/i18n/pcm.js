@@ -23,6 +23,7 @@ export default {
       { title: 'Book time', body: 'Pick service and time, reach 2 days before.' },
       { title: 'Come when e don near', body: 'Wait anywhere. Your phone go play drum when your turn don near.' },
     ],
+    moment: { search: 'Dental', hospital: 'Pearl Dental Clinic · Lekki', booked: 'You don book 10:20 am', ticket: 'Your line', ahead: 'dey front', turn: 'Your turn don reach!' },
     featKicker: 'Wey dem make for real Nigerian hospital',
     featTitle: 'Stop to dey wait blind',
     features: [

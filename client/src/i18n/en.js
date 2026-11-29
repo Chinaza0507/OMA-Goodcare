@@ -23,6 +23,7 @@ export default {
       { title: 'Book a time', body: 'Pick a service and a time, up to 2 days ahead.' },
       { title: 'Come when it’s close', body: 'Wait anywhere. Your phone plays a drum when your turn is near.' },
     ],
+    moment: { search: 'Dental', hospital: 'Pearl Dental Clinic · Lekki', booked: 'Booked 10:20 am', ticket: 'Your line', ahead: 'ahead', turn: 'Your turn!' },
     featKicker: 'Made for real Nigerian hospitals',
     featTitle: 'Stop waiting blind',
     features: [
