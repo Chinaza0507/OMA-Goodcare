@@ -63,7 +63,7 @@ export default {
     privacy: 'Privacy',
     terms: 'Terms',
   },
-  sex: { label: 'You are', labelEdit: 'You are (for your picture)', male: 'Male', female: 'Female' },
+  sex: { label: 'You are', male: 'Male', female: 'Female' },
   signup: {
     title: 'Create your account',
     sub: 'For patients · Free · Takes a minute',
