@@ -272,6 +272,7 @@ export default function Landing() {
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-base">
               {L('hospPoints').map((p) => (<li key={p} className="flex items-start gap-2.5"><Check />{p}</li>))}
             </ul>
+            <Link to="/hospital" className="mt-2 flex min-h-[56px] items-center self-start rounded-2xl bg-rose px-7 text-[17px] font-bold !text-white no-underline hover:bg-rose-dark">{L('hospCta')}</Link>
           </div>
           <div className={`${card} flex min-w-0 flex-[1_1_360px] flex-col gap-2.5 p-[18px]`}>
             <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-display text-[17px] font-extrabold">Today · GOPD</span><span className="rounded-full bg-blush px-2.5 py-1 text-[13px] font-bold text-rose">Now serving G-011</span></div>
