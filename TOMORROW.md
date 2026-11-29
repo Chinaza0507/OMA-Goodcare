@@ -14,6 +14,10 @@
 - [ ] Just before presenting: fill St. Grace's live queue with pretend patients (and clear it after)
 - [ ] Clean-up: delete the extra "Untitled formỌMA…" Google Form from your Drive
 
+## Later (after the presentation)
+- [ ] Welcome email when someone signs up with an email ("Welcome to ỌMA… Made with love for every Nigerian who has waited too long"). Needs an email-sending service account.
+- [ ] Forgot PIN on the live site needs an SMS service.
+
 ## Links
 - Live app: https://oma-goodcare.vercel.app
 - Survey answers (only you): https://docs.google.com/forms/d/1GqSNEB8nghsxHpxJRq4_3QY2VRLbEKTVjYeEvspx3RQ/edit
