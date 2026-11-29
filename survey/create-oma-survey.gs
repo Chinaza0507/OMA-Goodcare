@@ -134,3 +134,11 @@ function updateOmaSurvey3() {
   if (q) q.setTitle('Have you ever missed something important (work, school, lectures or other plans) or lost your whole day because of waiting at the hospital?');
   form.getItems().forEach((i, n) => Logger.log((n + 1) + '. ' + i.getTitle()));
 }
+
+// Fourth update (same link): clearer live-queue question.
+function updateOmaSurvey4() {
+  const form = FormApp.openById('1GqSNEB8nghsxHpxJRq4_3QY2VRLbEKTVjYeEvspx3RQ');
+  const q = form.getItems().find((i) => i.getTitle().indexOf('Would it help to see') === 0);
+  if (q) q.setTitle('Would it help to see a live queue on your phone, showing your place in line and when you will be seen?');
+  form.getItems().forEach((i, n) => Logger.log((n + 1) + '. ' + i.getTitle()));
+}
