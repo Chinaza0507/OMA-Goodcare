@@ -18,6 +18,7 @@ import HospitalStats from './pages/HospitalStats.jsx'
 import HospitalSettings from './pages/HospitalSettings.jsx'
 import NowServing from './pages/NowServing.jsx'
 import Admin from './pages/Admin.jsx'
+import Legal from './pages/Legal.jsx'
 
 export default function App() {
   return (
@@ -43,6 +44,8 @@ export default function App() {
       <Route path="/hospital/settings" element={<HospitalSettings />} />
       <Route path="/screen/:clinicId" element={<NowServing />} />
       <Route path="/admin" element={<Admin />} />
+      <Route path="/terms" element={<Legal key="terms" page="terms" />} />
+      <Route path="/privacy" element={<Legal key="privacy" page="privacy" />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

@@ -154,9 +154,9 @@ export default function Landing() {
         <Welcome words={L('welcome')} />
         <p className="m-0 text-[clamp(1.9rem,5vw,3.25rem)] font-extrabold leading-[1.12] tracking-tight font-display">{L('headline')}</p>
         <p className="m-0 max-w-[46rem] text-[1.15rem] leading-relaxed text-muted">{L('sub')}</p>
-        <div className="flex w-full max-w-[640px] flex-wrap justify-center gap-3.5">
-          <Link to="/signup" className="flex min-h-[66px] flex-[1_1_260px] items-center justify-center rounded-[18px] bg-plum text-[19px] font-bold !text-white no-underline hover:bg-plum-dark">{L('start')}</Link>
-          <Link to="/hospital" className="flex min-h-[66px] flex-[1_1_260px] items-center justify-center rounded-[18px] border-2 border-plum text-[19px] font-bold text-plum no-underline hover:bg-blush">{L('runHospital')}</Link>
+        <div className="flex w-full max-w-[420px] flex-col items-center gap-3">
+          <Link to="/signup" className="flex min-h-[66px] w-full items-center justify-center rounded-[18px] bg-plum text-[19px] font-bold !text-white no-underline hover:bg-plum-dark">{L('start')}</Link>
+          <Link to="/hospital" className="text-[15px] font-semibold text-muted underline underline-offset-4 hover:text-plum">{L('runHospital')}</Link>
         </div>
         <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[15px] text-muted">
           {L('perks').map((p, i) => (<span key={p}>{i > 0 && <span className="mr-5">·</span>}<b className="text-ink">{p}</b></span>))}
@@ -324,8 +324,8 @@ export default function Landing() {
             <a href="#how" className="text-[#e8dce3] underline">{t('nav.how')}</a>
             <a href="#hospitals" className="text-[#e8dce3] underline">{t('nav.hospitals')}</a>
             <a href="#faq" className="text-[#e8dce3] underline">{t('nav.faq')}</a>
-            <a href="#" className="text-[#e8dce3] underline">{L('privacy')}</a>
-            <a href="#" className="text-[#e8dce3] underline">{L('terms')}</a>
+            <Link to="/privacy" className="text-[#e8dce3] underline">{L('privacy')}</Link>
+            <Link to="/terms" className="text-[#e8dce3] underline">{L('terms')}</Link>
           </nav>
           <span className="basis-full text-[#b9a8b2]">© 2026 ỌMA Good Care</span>
         </div>

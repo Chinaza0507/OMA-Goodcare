@@ -163,6 +163,11 @@ export default function Hospital({ mode = 'register' }) {
 
   const form = (
   <form noValidate onSubmit={submit} className="hospital-form mx-auto flex w-full max-w-[500px] flex-col gap-3">
+    {!isLogin && (
+      <Link to="/signup" className="flex items-center justify-between gap-3 rounded-2xl bg-blush px-4 py-3 text-[15px] font-semibold text-rose no-underline hover:bg-rose-tint">
+        <span>{t('hospital.patientHere')}</span><span aria-hidden="true">→</span>
+      </Link>
+    )}
     <div>
       <h2 className="m-0 text-[25px] font-extrabold leading-tight">{isLogin ? t('hospital.loginTitle') : t('hospital.registerTitle')}</h2>
       <p className="hospital-sub mt-1.5 text-[15px] leading-normal text-muted">

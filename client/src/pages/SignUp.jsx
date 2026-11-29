@@ -22,7 +22,7 @@ export default function SignUp() {
   const digits = toE164Local(f.phone)
   const nameOk = f.name.trim().length >= 2
   const phoneOk = digits.length === 10
-  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())
+  const emailOk = f.email.trim() === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())
   const pinOk = /^\d{4}$/.test(f.pin)
   const ready = nameOk && phoneOk && emailOk && pinOk && f.agree
 
@@ -70,7 +70,7 @@ export default function SignUp() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={f.agree ? '' : 'invisible'}><path d="M5 12l5 5L20 7" /></svg>
           </span>
           <span className="text-[13px] leading-snug text-muted">
-            {t('signup.agreePre')}<a href="#" className="font-semibold text-plum">{t('landing.terms')}</a>{t('signup.agreeAnd')}<a href="#" className="font-semibold text-plum">{t('landing.privacy')}</a>.
+            {t('signup.agreePre')}<Link to="/terms" target="_blank" className="font-semibold text-plum">{t('landing.terms')}</Link>{t('signup.agreeAnd')}<Link to="/privacy" target="_blank" className="font-semibold text-plum">{t('landing.privacy')}</Link>.
           </span>
         </button>
         <ErrorLine>{serverError || (tried && !ready ? problem : '')}</ErrorLine>
