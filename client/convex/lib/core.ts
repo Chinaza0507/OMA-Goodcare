@@ -142,6 +142,7 @@ export const publicUser = (u: Doc<'users'>) => ({
   email: u.email ?? null,
   role: u.role,
   language: u.language,
+  sex: u.sex ?? null,
   alertAhead: u.alertAhead,
   clinicId: u.clinicId ?? null,
 })

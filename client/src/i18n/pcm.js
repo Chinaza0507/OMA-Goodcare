@@ -63,6 +63,7 @@ export default {
     privacy: 'Privacy',
     terms: 'Terms',
   },
+  sex: { label: 'You be', labelEdit: 'You be (for your picture)', male: 'Man', female: 'Woman' },
   signup: {
     title: 'Open your account',
     sub: 'For patient · Free · E no go reach one minute',
@@ -81,6 +82,7 @@ export default {
     needPhone: 'Abeg put 10-digit phone number.',
     needEmail: 'Abeg put correct email address.',
     needPin: 'Your PIN must be exactly 4 digits.',
+    needSex: 'Abeg choose Man or Woman.',
     needAgree: 'Abeg tick the box to agree with Terms and Privacy Policy.',
   },
   login: {

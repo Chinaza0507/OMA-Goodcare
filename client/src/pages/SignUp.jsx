@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SexPicker from '../components/SexPicker.jsx'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import AuthShell from '../components/AuthShell.jsx'
 import { SignUpScene } from '../components/scenes.jsx'
@@ -10,7 +11,7 @@ export default function SignUp() {
   const { t, lang } = useT()
   const { user, register } = useAuth()
   const navigate = useNavigate()
-  const [f, setF] = useState({ name: '', phone: '', email: '', pin: '', agree: false })
+  const [f, setF] = useState({ name: '', phone: '', email: '', pin: '', agree: false, sex: '' })
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState('')
@@ -25,7 +26,7 @@ export default function SignUp() {
   const pinOk = /^\d{4}$/.test(f.pin)
   const ready = nameOk && phoneOk && emailOk && pinOk && f.agree
 
-  const problem = !nameOk ? t('signup.needName') : !phoneOk ? t('signup.needPhone') : !emailOk ? t('signup.needEmail') : !pinOk ? t('signup.needPin') : !f.agree ? t('signup.needAgree') : ''
+  const problem = !nameOk ? t('signup.needName') : !phoneOk ? t('signup.needPhone') : !emailOk ? t('signup.needEmail') : !f.sex ? t('signup.needSex') : !pinOk ? t('signup.needPin') : !f.agree ? t('signup.needAgree') : ''
 
   async function submit(e) {
     e.preventDefault()
@@ -33,7 +34,7 @@ export default function SignUp() {
     if (!ready) return setTried(true)
     setBusy(true)
     try {
-      await register({ name: f.name.trim(), phone: `+234${digits}`, email: f.email.trim(), pin: f.pin, language: lang, consent: true })
+      await register({ name: f.name.trim(), phone: `+234${digits}`, email: f.email.trim(), pin: f.pin, language: lang, consent: true, sex: f.sex })
       navigate('/home', { replace: true })
     } catch (err) {
       setServerError(t(`errors.${err.code}`) !== `errors.${err.code}` ? t(`errors.${err.code}`) : t('errors.server_error'))
@@ -59,6 +60,7 @@ export default function SignUp() {
         <Field id="s-email" label={t('signup.email')}>
           <TextInput id="s-email" type="email" autoComplete="email" value={f.email} onChange={(e) => set('email')(e.target.value)} placeholder="you@example.com" ok={emailOk} bad={f.email.trim() !== '' && !emailOk} />
         </Field>
+        <SexPicker value={f.sex} onChange={set('sex')} />
         <Field id="s-pin" label={t('signup.pin')}>
           <PinInput id="s-pin" value={f.pin} onChange={set('pin')} ok={pinOk} autoComplete="new-password" />
           <span className="text-[13px] leading-snug text-muted">{t('signup.pinHelp')}</span>

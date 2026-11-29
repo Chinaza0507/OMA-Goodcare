@@ -82,6 +82,7 @@ export default defineSchema({
     email: v.optional(v.string()), // lower-case; hospital, staff and admin sign-in
     secretHash: v.string(), // patients: 4-digit PIN; others: password
     language: v.string(),
+    sex: v.optional(v.union(v.literal('male'), v.literal('female'))), // patients: picks their cartoon picture
     alertAhead: v.number(),
     clinicId: v.optional(v.id('clinics')),
     active: v.boolean(),

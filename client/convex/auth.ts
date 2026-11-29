@@ -14,6 +14,7 @@ import { cancelAppointment, topUp } from './lib/rules'
 const welcomeBalance = () => Number(process.env.OMA_WELCOME_BALANCE ?? 1000)
 
 const LANGUAGES = ['en', 'pcm', 'yo', 'ig', 'ha']
+const sexArg = v.union(v.literal('male'), v.literal('female'))
 const MAX_FAILED_ATTEMPTS = 5
 const LOCK_MINUTES = 15
 const tokenArg = { token: v.optional(v.string()) }
@@ -21,7 +22,7 @@ const tokenArg = { token: v.optional(v.string()) }
 const phoneOrFail = (p: string) => normalizePhone(p) ?? fail('invalid_phone')
 
 export const register = mutation({
-  args: { name: v.string(), phone: v.string(), email: v.optional(v.string()), pin: v.string(), language: v.optional(v.string()), consent: v.boolean() },
+  args: { name: v.string(), phone: v.string(), email: v.optional(v.string()), pin: v.string(), language: v.optional(v.string()), consent: v.boolean(), sex: v.optional(sexArg) },
   handler: async (ctx, a) => {
     const name = text(a.name, 2, 100, 'name')
     const phone = phoneOrFail(a.phone)
@@ -32,7 +33,7 @@ export const register = mutation({
     if (await ctx.db.query('users').withIndex('by_phone', (q) => q.eq('phone', phone)).first()) fail('phone_taken')
 
     const id = await ctx.db.insert('users', {
-      role: 'patient', name, phone, email, secretHash: await hashSecret(a.pin), language,
+      role: 'patient', name, phone, email, secretHash: await hashSecret(a.pin), language, sex: a.sex,
       alertAhead: 2, active: true, consentAt: Date.now(), failedAttempts: 0,
     })
     // Everyone starts as their own "family member", so booking for yourself and for family work the same way.
@@ -122,7 +123,7 @@ export const me = query({
 })
 
 export const updateMe = mutation({
-  args: { ...tokenArg, name: v.optional(v.string()), language: v.optional(v.string()), alertAhead: v.optional(v.number()), email: v.optional(v.string()) },
+  args: { ...tokenArg, name: v.optional(v.string()), language: v.optional(v.string()), alertAhead: v.optional(v.number()), email: v.optional(v.string()), sex: v.optional(sexArg) },
   handler: async (ctx, a) => {
     const user = await getUser(ctx, a.token)
     const patch: Partial<Doc<'users'>> = {}
@@ -131,6 +132,7 @@ export const updateMe = mutation({
       if (!LANGUAGES.includes(a.language)) fail('invalid_input', { field: 'language' })
       patch.language = a.language
     }
+    if (a.sex !== undefined) patch.sex = a.sex
     if (a.alertAhead !== undefined) patch.alertAhead = int(a.alertAhead, 1, 10, 'alertAhead')
     // Patients may add, change or clear their email (''). Hospital/staff emails are their log-in.
     if (a.email !== undefined) {

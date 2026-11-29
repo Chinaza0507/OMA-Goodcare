@@ -63,6 +63,7 @@ export default {
     privacy: 'Privacy',
     terms: 'Terms',
   },
+  sex: { label: 'You are', labelEdit: 'You are (for your picture)', male: 'Male', female: 'Female' },
   signup: {
     title: 'Create your account',
     sub: 'For patients · Free · Takes a minute',
@@ -81,6 +82,7 @@ export default {
     needPhone: 'Please enter a 10-digit phone number.',
     needEmail: 'Please enter a valid email address.',
     needPin: 'Your PIN must be exactly 4 digits.',
+    needSex: 'Please choose Male or Female.',
     needAgree: 'Please tick the box to agree to the Terms and Privacy Policy.',
   },
   login: {

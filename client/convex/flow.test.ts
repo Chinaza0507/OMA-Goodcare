@@ -274,6 +274,16 @@ describe('new accounts', () => {
   })
 })
 
+describe('profile picture', () => {
+  test('sex chosen at sign-up is saved and can be changed', async () => {
+    const { t } = await setup()
+    const r = await t.mutation(api.auth.register, { name: 'Tunde B', phone: '08035550111', pin: '1234', consent: true, sex: 'male' })
+    expect((await t.query(api.auth.me, { token: r.token })).user.sex).toBe('male')
+    await t.mutation(api.auth.updateMe, { token: r.token, sex: 'female' })
+    expect((await t.query(api.auth.me, { token: r.token })).user.sex).toBe('female')
+  })
+})
+
 describe('late arrivals', () => {
   test('someone 15+ min late joins behind the people already waiting', async () => {
     const { t, desk, deptId, checkup } = await setup()

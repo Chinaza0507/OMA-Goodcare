@@ -359,7 +359,7 @@ export default function Home() {
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
             <Link to="/profile" aria-label={t('profile.view')} className="shrink-0 rounded-full no-underline transition-transform hover:scale-105">
-              <Avatar seed={user.id} size={56} />
+              <Avatar seed={user.id} sex={user.sex} size={56} />
             </Link>
             <div className="min-w-0">
               <h1 className="m-0 truncate text-[22px] font-semibold leading-tight sm:text-[26px]">{greeting} {user.name.split(' ')[0]}</h1>

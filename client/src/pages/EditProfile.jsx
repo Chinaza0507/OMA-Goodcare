@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import PatientShell from '../components/PatientShell.jsx'
 import SubPage from '../components/SubPage.jsx'
+import Avatar from '../components/Avatar.jsx'
+import SexPicker from '../components/SexPicker.jsx'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import { useT } from '../i18n/index.jsx'
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
 const box = 'flex flex-col gap-0.5 rounded-2xl border-[1.5px] border-line bg-white px-4 py-2.5 focus-within:border-plum'
 const input = 'no-ring w-full border-0 bg-transparent p-0 text-base text-ink outline-none'
 
@@ -24,6 +25,7 @@ function EditForm({ user }) {
   const { refresh } = useAuth()
   const [name, setName] = useState(user?.name ?? '')
   const [email, setEmail] = useState(user?.email ?? '')
+  const [sex, setSex] = useState(user?.sex ?? '')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
 
@@ -33,7 +35,7 @@ function EditForm({ user }) {
     if (email.trim() && !EMAIL_RE.test(email.trim())) return setNote({ ok: false, text: t('profile.needEmail') })
     setBusy(true)
     try {
-      await api('/auth/me', { method: 'PATCH', body: { name: name.trim(), email: email.trim() } })
+      await api('/auth/me', { method: 'PATCH', body: { name: name.trim(), email: email.trim(), ...(sex ? { sex } : {}) } })
       await refresh()
       setNote({ ok: true, text: t('profile.saved') })
     } catch (err) {
@@ -47,7 +49,7 @@ function EditForm({ user }) {
     <PatientShell>
       <SubPage title={t('profile.editTitle')} backLabel={t('profile.back')}>
         <section className="flex flex-col items-center gap-1 text-center">
-          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-plum font-display text-2xl font-extrabold text-white ring-4 ring-plum-soft">{initials(name || user.name)}</span>
+          <Avatar seed={user.id} sex={sex || null} size={96} className="ring-4 ring-plum-soft" />
           <h2 className="m-0 mt-2 text-lg font-extrabold">{name.trim() || user.name}</h2>
           <p className="m-0 text-sm text-muted">{user.phone}</p>
         </section>
@@ -68,6 +70,7 @@ function EditForm({ user }) {
             <span className="text-xs text-muted">{t('profile.email')}</span>
             <input className={input} type="email" value={email} onChange={(e) => { setEmail(e.target.value); setNote(null) }} autoComplete="email" placeholder="you@example.com" />
           </label>
+          <SexPicker value={sex} onChange={(s) => { setSex(s); setNote(null) }} label={t('sex.labelEdit')} />
           {note && <p role={note.ok ? 'status' : 'alert'} className={`m-0 text-sm font-semibold ${note.ok ? 'text-[#1d6b3a]' : 'text-rose'}`}>{note.text}</p>}
           <button type="submit" disabled={busy} className="mt-3 min-h-[54px] cursor-pointer rounded-2xl border-0 bg-rose text-base font-bold text-white hover:bg-rose-dark disabled:cursor-wait disabled:opacity-70">{busy ? t('common.loading') : t('profile.save')}</button>
         </form>
