@@ -91,7 +91,7 @@ function StepCard({ i, s, m, wide }) {
   const isWide = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 768px)').matches
   const on = isWide ? wide : inView
   return (
-    <article ref={ref} style={{ '--d': `${isWide ? i * 0.9 : 0}s` }} className={`oma-steps rounded-[22px] border border-line bg-white ${on ? 'is-in' : ''}`}>
+    <article ref={ref} style={{ '--d': `${isWide ? i * 0.4 : 0}s` }} className={`oma-steps rounded-[22px] border border-line bg-white ${on ? 'is-in' : ''}`}>
       <div className="oma-step flex h-full flex-col gap-3 p-6">
         <StepMoment i={i} m={m} />
         <span className="flex items-center gap-2.5">

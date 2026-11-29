@@ -59,15 +59,15 @@ input:focus:not(.no-ring) { outline: 3px solid var(--color-plum-soft); outline-o
 .oma-steps .oma-type { clip-path: inset(0 100% 0 0); }
 .oma-steps .oma-slide, .oma-steps .oma-confirm, .oma-steps .oma-count, .oma-steps .oma-turn { opacity: 0; }
 .oma-steps .oma-pick { border-color: #ebd6e1; background: #fff; color: #22121c; }
-.oma-steps.is-in .oma-step { animation: omaRise .6s ease-out var(--d) both; }
-.oma-steps.is-in .oma-type { animation: omaType .9s steps(6, end) calc(var(--d) + .5s) both; }
-.oma-steps.is-in .oma-caret { animation: omaBlink .8s step-end calc(var(--d) + .5s) 4; }
-.oma-steps.is-in .oma-slide { animation: omaSlideIn .5s ease-out calc(var(--d) + 1.5s) both; }
-.oma-steps.is-in .oma-pick { animation: omaPick .35s ease-out calc(var(--d) + .9s) both; }
-.oma-steps.is-in .oma-confirm { animation: omaSlideIn .4s ease-out calc(var(--d) + 1.4s) both; }
-.oma-steps.is-in .oma-count { animation: omaCount .9s ease-in-out calc(var(--d) + .5s + var(--k) * .9s) both; }
-.oma-steps.is-in .oma-turn { animation: omaSlideIn .4s ease-out calc(var(--d) + 3.2s) both; }
-.oma-steps.is-in .oma-bell { animation: omaRing 1s ease-in-out calc(var(--d) + 3.4s) 2; transform-origin: 50% 10%; }
+.oma-steps.is-in .oma-step { animation: omaRise .4s ease-out var(--d) both; }
+.oma-steps.is-in .oma-type { animation: omaType .5s steps(6, end) calc(var(--d) + .25s) both; }
+.oma-steps.is-in .oma-caret { animation: omaBlink .6s step-end calc(var(--d) + .25s) 3; }
+.oma-steps.is-in .oma-slide { animation: omaSlideIn .35s ease-out calc(var(--d) + .8s) both; }
+.oma-steps.is-in .oma-pick { animation: omaPick .25s ease-out calc(var(--d) + .45s) both; }
+.oma-steps.is-in .oma-confirm { animation: omaSlideIn .3s ease-out calc(var(--d) + .75s) both; }
+.oma-steps.is-in .oma-count { animation: omaCount .5s ease-in-out calc(var(--d) + .25s + var(--k) * .5s) both; }
+.oma-steps.is-in .oma-turn { animation: omaSlideIn .3s ease-out calc(var(--d) + 1.75s) both; }
+.oma-steps.is-in .oma-bell { animation: omaRing .8s ease-in-out calc(var(--d) + 1.9s) 2; transform-origin: 50% 10%; }
 @keyframes omaFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .oma-float { animation: omaFloat 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
