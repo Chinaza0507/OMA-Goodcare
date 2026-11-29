@@ -3,6 +3,7 @@
 import { v } from 'convex/values'
 import { internalMutation } from './_generated/server'
 import { cleanEmail, fail, fromMinutes, hashSecret, text, toMinutes, todayLagos, queueChanged, nowMinutesLagos } from './lib/core'
+import { returnLostDeposits } from './lib/rules'
 
 export const createAdmin = internalMutation({
   args: { name: v.string(), email: v.string(), password: v.string() },
@@ -52,6 +53,13 @@ export const demoTicketSoon = internalMutation({
     await queueChanged(ctx, appt.clinicId, appt.departmentId)
     return `Visit moved to ${fromMinutes(t)}.`
   },
+})
+
+// Give back deposits that are still held although their booking no longer exists (or has ended).
+// Safe to run more than once.   npx convex run setup:fixLostDeposits
+export const fixLostDeposits = internalMutation({
+  args: {},
+  handler: async (ctx) => returnLostDeposits(ctx),
 })
 
 // ---------- Demo hospitals (made-up names) ----------
@@ -171,7 +179,10 @@ export const seedDemoQueue = internalMutation({
     const clinic = manager?.clinicId ? await ctx.db.get(manager.clinicId) : null
     if (!manager || !clinic || !clinic.demo) fail('not_found')
     const date = a.date ?? todayLagos()
-    for (const old of await ctx.db.query('appointments').withIndex('by_clinic_date', (q) => q.eq('clinicId', clinic!._id).eq('date', date)).collect()) await ctx.db.delete(old._id)
+    // Only clear the pretend patients this tool made (booked by the hospital's own login); real bookings stay.
+    for (const old of await ctx.db.query('appointments').withIndex('by_clinic_date', (q) => q.eq('clinicId', clinic!._id).eq('date', date)).collect()) {
+      if (old.bookedBy === manager!._id) await ctx.db.delete(old._id)
+    }
     for (const old of await ctx.db.query('walkIns').withIndex('by_clinic_date', (q) => q.eq('clinicId', clinic!._id).eq('date', date)).collect()) await ctx.db.delete(old._id)
 
     const now = Date.now()

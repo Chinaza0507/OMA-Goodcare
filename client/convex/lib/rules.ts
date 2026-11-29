@@ -32,6 +32,22 @@ export async function getBalances(ctx: QueryCtx, userId: Id<'users'>) {
   return { available: w?.available ?? 0, reserved: w?.reserved ?? 0 }
 }
 
+// Repair: a wallet's "held" money should equal the deposits of bookings that are still open.
+// Anything held for a booking that was deleted or already ended goes back to the patient.
+export async function returnLostDeposits(ctx: MutationCtx) {
+  let fixed = 0, naira = 0
+  for (const w of await ctx.db.query('koloWallets').collect()) {
+    const open = (await ctx.db.query('appointments').withIndex('by_booked_by', (q) => q.eq('bookedBy', w.userId)).collect())
+      .filter((a) => a.depositStatus === 'held')
+      .reduce((sum, a) => sum + a.depositNaira, 0)
+    const extra = w.reserved - open
+    if (extra <= 0) continue
+    await apply(ctx, w.userId, 'refund', extra, undefined, extra, -extra)
+    fixed++; naira += extra
+  }
+  return `Returned ₦${naira.toLocaleString('en-NG')} to ${fixed} patient${fixed === 1 ? '' : 's'}.`
+}
+
 // Settle a held deposit. Used by every path that ends an appointment.
 export async function settleDeposit(ctx: MutationCtx, appt: Doc<'appointments'>, outcome: 'returned' | 'deducted' | 'forfeited') {
   if (appt.depositStatus !== 'held') return appt.depositStatus
