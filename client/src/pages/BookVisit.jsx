@@ -188,7 +188,6 @@ export default function BookVisit() {
           <div className="min-w-0">
             <h1 className="m-0 text-[26px] font-semibold leading-tight">{t('bookPage.title')}</h1>
             {clinic && <p className="m-0 truncate text-sm text-muted">{clinic.name} · {[clinic.area, clinic.state].filter(Boolean).join(', ')}</p>}
-            {clinic?.demo && <p className="m-0 mt-1 w-fit rounded-full bg-[#fff4d6] px-2.5 py-0.5 text-xs font-bold text-[#6b5512]">{t('find.demoHelp')}</p>}
           </div>
         </div>
 
