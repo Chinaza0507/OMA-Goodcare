@@ -33,6 +33,27 @@ export const changeAdminEmail = internalMutation({
   },
 })
 
+// Practice copy only: move a patient's visit today to a few minutes from now, so their live ticket
+// looks like a real morning in screenshots and demos.
+//   npx convex run setup:demoTicketSoon '{"phone":"+2348035551201","minutes":25}'
+export const demoTicketSoon = internalMutation({
+  args: { phone: v.string(), minutes: v.number() },
+  handler: async (ctx, a) => {
+    const user = await ctx.db.query('users').withIndex('by_phone', (q) => q.eq('phone', a.phone)).first()
+    if (!user) return fail('not_found')
+    const today = todayLagos()
+    const appt = (await ctx.db.query('appointments').withIndex('by_booked_by', (q) => q.eq('bookedBy', user._id)).collect())
+      .find((x) => x.date === today && ['booked', 'checked_in'].includes(x.status))
+    if (!appt) return 'No visit today for that patient.'
+    const clinic = await ctx.db.get(appt.clinicId)
+    if (!clinic?.demo) return 'Only works on demo hospitals.'
+    const t = Math.min(nowMinutesLagos() + a.minutes, 23 * 60 + 55)
+    await ctx.db.patch(appt._id, { time: fromMinutes(t), lineTime: undefined })
+    await queueChanged(ctx, appt.clinicId, appt.departmentId)
+    return `Visit moved to ${fromMinutes(t)}.`
+  },
+})
+
 // ---------- Demo hospitals (made-up names) ----------
 // npx convex run setup:seedDemo '{"password":"…"}'   (each hospital's front-desk login uses this password)
 // npx convex run setup:removeDemo                       (removes every demo hospital and its data)

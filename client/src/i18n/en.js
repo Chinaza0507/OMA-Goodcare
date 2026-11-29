@@ -111,6 +111,8 @@ export default {
     inLine: 'in line',
     youreNext: "You're next",
     about: 'about',
+    hr: 'hr',
+    hrs: 'hrs',
     min: 'min',
     beThereBy: 'Be at the clinic by',
     estimated: 'Estimated consultation',

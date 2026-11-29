@@ -111,6 +111,8 @@ export default {
     inLine: 'for line',
     youreNext: 'Na you next',
     about: 'e remain',
+    hr: 'hr',
+    hrs: 'hrs',
     min: 'min',
     beThereBy: 'Reach clinic before',
     estimated: 'Doctor fit see you',

@@ -196,7 +196,13 @@ function Ticket({ a, serving, t, onDetails, compact = false, close = false, ring
           {q.ahead > 0 && (
             <div>
               <div className={`font-display font-extrabold leading-none ${compact ? 'text-4xl' : 'text-5xl'}`}>
-                <CountUp value={q.waitMinutes} /><span className="ml-1 text-lg">{t('dash.min')}</span>
+                {q.waitMinutes < 60 ? (
+                  <><CountUp value={q.waitMinutes} /><span className="ml-1 text-lg">{t('dash.min')}</span></>
+                ) : (
+                  // Long waits read as hours: "1 hr 20 min", "2 hrs", never "479 min".
+                  <>{Math.floor(q.waitMinutes / 60)}<span className="ml-1 text-lg">{Math.floor(q.waitMinutes / 60) === 1 ? t('dash.hr') : t('dash.hrs')}</span>
+                    {q.waitMinutes % 60 > 0 && <> {q.waitMinutes % 60}<span className="ml-1 text-lg">{t('dash.min')}</span></>}</>
+                )}
               </div>
               <div className="mt-1.5 text-sm text-rose-tint">{t('dash.about')}</div>
             </div>
