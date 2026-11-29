@@ -188,6 +188,7 @@ async function clinicJson(ctx: QueryCtx, c: Doc<'clinics'>) {
     id: c._id, name: c.name, type: c.type, state: c.state ?? null, area: c.area ?? null, address: c.address ?? null,
     landmark: c.landmark ?? null, billingType: c.billingType, depositNaira: c.billingType === 'paid' ? c.depositNaira : 0,
     cancelWindowMinutes: c.cancelWindowMinutes, departments: await bookableDepartments(ctx, c._id),
+    demo: c.demo === true, // made-up hospital for trying the app
   }
 }
 const approved = async (ctx: QueryCtx) =>

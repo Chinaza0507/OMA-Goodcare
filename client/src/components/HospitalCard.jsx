@@ -33,6 +33,7 @@ export default function HospitalCard({ c, t, compact = false }) {
       )}
 
       <div className="flex flex-wrap gap-1.5">
+        {c.demo && <span title={t('find.demoHelp')} className="rounded-full bg-[#fff4d6] px-2.5 py-1 text-xs font-bold text-[#6b5512]">{t('find.demo')}</span>}
         <span className="rounded-full bg-plum-tint px-2.5 py-1 text-xs font-semibold text-plum">{t(`find.types.${c.type}`)}</span>
         {c.departments.slice(0, compact ? 3 : 6).map((d) => (
           <span key={d.id} className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink">{d.name}</span>

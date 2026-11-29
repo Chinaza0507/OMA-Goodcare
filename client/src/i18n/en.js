@@ -290,6 +290,8 @@ export default {
     open: 'Open settings',
   },
   find: {
+    demo: 'Demo',
+    demoHelp: 'Demo hospital: for trying ỌMA. Not a real hospital.',
     anyService: 'Any service',
     service: 'Service',
     title: 'Find a hospital',
