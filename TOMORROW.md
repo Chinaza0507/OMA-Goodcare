@@ -10,7 +10,8 @@
 - [ ] Pitch deck for Monday (use survey numbers and clinic quotes)
 - [ ] Video ad for ỌMA
 - [ ] Finish the hospital side: Numbers page, Settings, Now serving screen
-- [ ] Demo site with the 5 demo hospitals for Monday (separate from the live site)
+- [x] Demo hospitals are on the LIVE site (with a Demo tag), so present from the live link
+- [ ] Just before presenting: fill St. Grace's live queue with pretend patients (and clear it after)
 - [ ] Clean-up: delete the extra "Untitled formỌMA…" Google Form from your Drive
 
 ## Links
