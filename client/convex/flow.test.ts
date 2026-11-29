@@ -9,6 +9,7 @@ import { api, internal } from './_generated/api'
 const modules = import.meta.glob('./**/*.ts')
 process.env.PIN_PEPPER = 'test-pepper-test-pepper-test-pepper-0123456789'
 process.env.OMA_PRACTICE_CODES = 'on'
+process.env.OMA_WELCOME_BALANCE = '0' // most tests top up by hand
 
 // Tuesday 10 March 2026, 09:00 in Lagos, so "today" and open times are predictable.
 const DAY = '2026-03-10'
@@ -257,6 +258,19 @@ describe('school clinic rule', () => {
       await t.mutation(api.hospital.noShow, { token: desk, id: r.appointment.id })
     }
     expect(await code(book(t, s, checkup, '13:15', '2026-03-12'))).toBe('booking_blocked')
+  })
+})
+
+describe('new accounts', () => {
+  test('a new patient starts with ₦1,000 test money and can book straight away', async () => {
+    process.env.OMA_WELCOME_BALANCE = '1000'
+    try {
+      const { t, cleaning } = await setup()
+      const p = await patient(t, '08035550099', 0)
+      expect(await t.query(api.patient.kolo, { token: p.token })).toMatchObject({ available: 1000, reserved: 0 })
+      await book(t, p, cleaning, '10:20')
+      expect(await t.query(api.patient.kolo, { token: p.token })).toMatchObject({ available: 700, reserved: 300 })
+    } finally { process.env.OMA_WELCOME_BALANCE = '0' }
   })
 })
 

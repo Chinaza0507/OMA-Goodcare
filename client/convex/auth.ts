@@ -8,7 +8,10 @@ import {
   cleanEmail, createSession, fail, getUser, hashSecret, int, normalizePhone, publicUser, queueChanged,
   randomHex, randomInt, sha256, text, verifySecret,
 } from './lib/core'
-import { cancelAppointment } from './lib/rules'
+import { cancelAppointment, topUp } from './lib/rules'
+
+// Every new patient starts with this much test money in their Kolo (OMA_WELCOME_BALANCE overrides it).
+const welcomeBalance = () => Number(process.env.OMA_WELCOME_BALANCE ?? 1000)
 
 const LANGUAGES = ['en', 'pcm', 'yo', 'ig', 'ha']
 const MAX_FAILED_ATTEMPTS = 5
@@ -34,6 +37,8 @@ export const register = mutation({
     })
     // Everyone starts as their own "family member", so booking for yourself and for family work the same way.
     await ctx.db.insert('familyMembers', { ownerId: id, name, isSelf: true })
+    // Free test money so anyone trying ỌMA can book straight away (adding money is simulated for now).
+    if (welcomeBalance() > 0) await topUp(ctx, id, welcomeBalance())
     const user = (await ctx.db.get(id))!
     return { token: await createSession(ctx, id), user: publicUser(user) }
   },
