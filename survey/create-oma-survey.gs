@@ -90,3 +90,39 @@ function updateOmaSurvey() {
   }
   form.getItems().forEach((i, n) => Logger.log((n + 1) + '. ' + i.getTitle()));
 }
+
+// Second update (same link). Safe to run more than once.
+function updateOmaSurvey2() {
+  const form = FormApp.openById('1GqSNEB8nghsxHpxJRq4_3QY2VRLbEKTVjYeEvspx3RQ');
+  const find = (part) => form.getItems().find((i) => i.getTitle().indexOf(part) !== -1);
+
+  // The deposit only holds the spot; it is not part of the fee.
+  const dep = find('₦300 deposit');
+  if (dep) dep.setTitle('To stop people booking a time and not showing up, ỌMA holds a small ₦300 deposit to keep your spot. It is not part of your fee: you get it back after you are seen, or if you cancel at least 2 hours before. You only lose it if you don\'t show up. Would you be okay with this?');
+
+  // Doctor not available, right after "left without seeing a doctor".
+  if (!find('doctor is not available')) {
+    const left = find('left the hospital without seeing a doctor');
+    const q = form.addMultipleChoiceItem()
+      .setTitle('Have you ever waited at the hospital and then been told the doctor is not available, or to come back another day?')
+      .setChoiceValues(['Yes, more than once', 'Yes, once', 'No'])
+      .setRequired(true);
+    if (left) form.moveItem(q.getIndex(), left.getIndex() + 1);
+  }
+
+  // After "How easy was it to use?": overall rating, then what was hardest.
+  const easy = find('How easy was it to use');
+  if (easy && !find('Overall, how would you rate')) {
+    const rate = form.addScaleItem()
+      .setTitle('Overall, how would you rate ỌMA? (skip if you did not try it)')
+      .setBounds(1, 5).setLabels('Poor', 'Excellent')
+      .setRequired(false);
+    form.moveItem(rate.getIndex(), easy.getIndex() + 1);
+    const hard = form.addCheckboxItem()
+      .setTitle('If you tried the app, what was hardest? (optional)')
+      .setChoiceValues(['Understanding what the app does', 'Signing up', 'Finding a hospital', 'Booking a time', 'Nothing, it was easy'])
+      .setRequired(false);
+    form.moveItem(hard.getIndex(), rate.getIndex() + 1);
+  }
+  form.getItems().forEach((i, n) => Logger.log((n + 1) + '. ' + i.getTitle()));
+}

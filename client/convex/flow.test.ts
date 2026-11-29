@@ -180,7 +180,7 @@ describe('front desk', () => {
     expect(await code(t.mutation(api.hospital.callNext, { token: desk, departmentId: deptId }))).toBe('nobody_waiting')
     await t.mutation(api.hospital.checkIn, { token: desk, id: r.appointment.id })
     expect((await t.mutation(api.hospital.callNext, { token: desk, departmentId: deptId })).queueNumber).toBe(1)
-    expect((await t.mutation(api.hospital.seen, { token: desk, id: r.appointment.id })).depositStatus).toBe('deducted')
+    expect((await t.mutation(api.hospital.seen, { token: desk, id: r.appointment.id })).depositStatus).toBe('returned')
     const b = await patient(t, '08038888889')
     const free = await book(t, b, checkup, '10:20')
     await t.mutation(api.hospital.call, { token: desk, id: free.appointment.id })

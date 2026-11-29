@@ -212,8 +212,8 @@ export const seen = mutation({
   handler: async (ctx, a) => {
     const { user, appt } = await deskAppointment(ctx, a.token, a.id)
     needStatus(appt, 'called')
-    const service = await ctx.db.get(appt.serviceId)
-    const depositStatus = await settleDeposit(ctx, appt, service?.price === 0 ? 'returned' : 'deducted')
+    // The deposit only holds the spot: once the patient is seen it goes back to their Kolo.
+    const depositStatus = await settleDeposit(ctx, appt, 'returned')
     await ctx.db.patch(appt._id, { status: 'seen', finishedAt: Date.now(), depositStatus })
     await logAction(ctx, { clinicId: user.clinicId, actor: user, action: 'seen', appt, details: { depositStatus } })
     await queueChanged(ctx, appt.clinicId, appt.departmentId)
