@@ -10,8 +10,8 @@ import {
 } from './lib/core'
 import { cancelAppointment, topUp } from './lib/rules'
 
-// Every new patient starts with this much test money in their Kolo (OMA_WELCOME_BALANCE overrides it).
-const welcomeBalance = () => Number(process.env.OMA_WELCOME_BALANCE ?? 1000)
+// New patients start with ₦0 in Kolo and add (practice) money themselves. OMA_WELCOME_BALANCE can give them a starting amount.
+const welcomeBalance = () => Number(process.env.OMA_WELCOME_BALANCE ?? 0)
 
 const LANGUAGES = ['en', 'pcm', 'yo', 'ig', 'ha']
 const sexArg = v.union(v.literal('male'), v.literal('female'))
