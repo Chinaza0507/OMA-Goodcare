@@ -70,12 +70,12 @@ export default function HospitalStats() {
 
         {stats && (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
               <Tile label="Bookings seen" value={tot?.patientsSeen ?? 0} tone="text-plum" />
               <Tile label="Average wait" value={mins(tot?.averageWaitMinutes)} hint="From arriving to being called" />
               <Tile label="Walk-ins logged" value={tot?.walkIns ?? 0} />
               <Tile label="No-shows" value={tot?.noShows ?? 0} tone="text-rose" />
-              <Tile label="Deposits kept" value={`₦${(tot?.depositsKeptNaira ?? 0).toLocaleString('en-NG')}`} tone="text-[#2E8B57]" hint="From no-shows and late cancellations" className="col-span-2 md:col-span-1" />
+              <Tile label="Deposits kept" value={`₦${(tot?.depositsKeptNaira ?? 0).toLocaleString('en-NG')}`} tone="text-[#2E8B57]" hint="From no-shows and late cancellations" className="col-span-2 lg:col-span-1" />
             </div>
 
             <section className="overflow-x-auto rounded-[24px] bg-white p-5 ring-1 ring-line">
