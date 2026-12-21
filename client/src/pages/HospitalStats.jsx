@@ -24,6 +24,7 @@ const ACTION = {
   clinic_approved: 'Approved by ỌMA',
 }
 const time = (iso) => new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(new Date(iso))
+const ampm = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}` }
 const mins = (n) => (n == null ? '—' : `${Math.round(n)} min`)
 
 function Tile({ label, value, tone = 'text-ink', hint, className = '', open, onClick }) {
@@ -45,6 +46,57 @@ const LIST_TITLE = {
   noshows: 'No-shows today', deposits: 'Deposits kept today',
 }
 const WALK_STATUS = { waiting: 'Waiting', seen: 'Seen', left: 'Went home' }
+const APPT_STATUS = {
+  seen: ['Seen', 'bg-[#e3f3ea] text-[#2E8B57]'], called: ['With the doctor', 'bg-plum text-white'], checked_in: ['Waiting', 'bg-plum-tint text-plum'],
+  booked: ['Not arrived', 'bg-[#f1eee6] text-muted'], no_show: ['No-show', 'bg-blush text-rose'], cancelled: ['Cancelled', 'bg-[#f1eee6] text-muted'],
+}
+const ORDER = ['called', 'checked_in', 'booked', 'seen', 'no_show', 'cancelled']
+
+// Everyone in one department today: booked patients in line order, then walk-ins.
+function DeptDetail({ dept, day, onClose }) {
+  const appts = (day?.appointments ?? []).filter((a) => a.departmentId === dept.departmentId)
+    .sort((x, y) => ORDER.indexOf(x.status) - ORDER.indexOf(y.status) || x.time.localeCompare(y.time))
+  const walks = (day?.walkIns ?? []).filter((w) => w.departmentId === dept.departmentId)
+  return (
+    <section className="rounded-[24px] bg-white p-5 ring-2 ring-plum">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 className="m-0 text-base font-bold">{dept.departmentName} · today</h2>
+        <button type="button" onClick={onClose} className="cursor-pointer rounded-xl border-0 bg-plum-tint px-3 py-1.5 text-sm font-semibold text-plum">Close</button>
+      </div>
+      {!day ? <div aria-hidden="true" className="h-16 animate-pulse rounded-2xl bg-[#efe7ec]" /> : (
+        <>
+          <h3 className="m-0 mt-2 text-sm font-bold text-muted">Booked on ỌMA · {appts.length}</h3>
+          {appts.length === 0 ? <p className="m-0 py-2 text-sm text-muted">No bookings today.</p> : (
+            <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
+              {appts.map((a) => {
+                const [label, cls] = APPT_STATUS[a.status] ?? [a.status, '']
+                return (
+                  <li key={a.id} className="flex items-center gap-3 py-2.5 text-sm">
+                    <span className="w-10 shrink-0 font-display font-extrabold text-plum">#{a.queueNumber}</span>
+                    <span className="min-w-0 flex-1"><b>{a.name}</b><span className="block text-xs text-muted">{a.serviceName} · booked {ampm(a.time)}</span></span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}>{label}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <h3 className="m-0 mt-4 text-sm font-bold text-muted">Walk-ins · {walks.length}</h3>
+          {walks.length === 0 ? <p className="m-0 py-2 text-sm text-muted">No walk-ins today.</p> : (
+            <ul className="m-0 flex list-none flex-col divide-y divide-line p-0">
+              {walks.map((w) => (
+                <li key={w.id} className="flex items-center gap-3 py-2.5 text-sm">
+                  <span className="w-10 shrink-0 font-display font-extrabold text-muted">W{w.number}</span>
+                  <b className="min-w-0 flex-1">{w.name}</b>
+                  <span className="shrink-0 text-xs font-semibold text-muted">{WALK_STATUS[w.status] ?? w.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
 
 // The names behind a number box.
 function NameList({ kind, day, onClose }) {
@@ -53,7 +105,7 @@ function NameList({ kind, day, onClose }) {
   let rows = []
   if (kind === 'seen') rows = appts.filter((a) => a.status === 'seen').map((a) => [a.queueNumber, a.name, a.departmentName, a.calledAt && a.arrivedAt ? `waited ${waitMin(a)} min` : ''])
   if (kind === 'wait') rows = appts.filter((a) => a.calledAt && a.arrivedAt).sort((x, y) => waitMin(y) - waitMin(x)).map((a) => [a.queueNumber, a.name, a.departmentName, `${waitMin(a)} min`])
-  if (kind === 'noshows') rows = appts.filter((a) => a.status === 'no_show').map((a) => [a.queueNumber, a.name, a.departmentName, `booked ${a.time}`])
+  if (kind === 'noshows') rows = appts.filter((a) => a.status === 'no_show').map((a) => [a.queueNumber, a.name, a.departmentName, `booked ${ampm(a.time)}`])
   if (kind === 'deposits') rows = appts.filter((a) => a.depositStatus === 'forfeited').map((a) => [a.queueNumber, a.name, a.departmentName, a.status === 'no_show' ? '₦300 · no-show' : '₦300 · late cancel'])
   if (kind === 'walkins') {
     const names = new Map(appts.map((a) => [a.departmentId, a.departmentName]))
@@ -88,6 +140,7 @@ export default function HospitalStats() {
   const [log, setLog] = useState(null)
   const [day, setDay] = useState(null)
   const [open, setOpen] = useState(null)
+  const [openDept, setOpenDept] = useState(null)
   const toggle = (k) => setOpen((o) => (o === k ? null : k))
   const [students, setStudents] = useState(null)
   const [error, setError] = useState(false)
@@ -130,12 +183,15 @@ export default function HospitalStats() {
             {open && <NameList kind={open} day={day} onClose={() => setOpen(null)} />}
 
             <section>
-              <h2 className="m-0 mb-3 text-base font-bold">By department</h2>
+              <h2 className="m-0 text-base font-bold">By department</h2>
+              <p className="m-0 mb-3 mt-1 text-xs text-muted">Tap a department to see everyone in it today.</p>
               {stats.byDepartment.length === 0 ? <p className="m-0 text-sm text-muted">No departments yet.</p> : (
                 <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                   {stats.byDepartment.map((d) => (
-                    <div key={d.departmentId} className="rounded-[22px] bg-white p-5 ring-1 ring-line">
-                      <h3 className="m-0 text-[15px] font-bold">{d.departmentName}</h3>
+                    <button type="button" key={d.departmentId} aria-expanded={openDept === d.departmentId}
+                      onClick={() => setOpenDept((o) => (o === d.departmentId ? null : d.departmentId))}
+                      className={`cursor-pointer rounded-[22px] bg-white p-5 text-left font-[inherit] ring-1 transition ${openDept === d.departmentId ? 'ring-2 ring-plum' : 'ring-line hover:ring-plum/40'}`}>
+                      <h3 className="m-0 flex items-center justify-between gap-2 text-[15px] font-bold">{d.departmentName}<span aria-hidden="true" className={`text-base leading-none text-muted transition ${openDept === d.departmentId ? 'rotate-180 text-plum' : ''}`}>▾</span></h3>
                       <div className="mt-2 flex items-baseline gap-2">
                         <span className="font-display text-[30px] font-extrabold leading-none text-plum">{d.patientsSeen}</span>
                         <span className="text-sm text-muted">seen of {d.booked} booked</span>
@@ -145,9 +201,12 @@ export default function HospitalStats() {
                         <span className="rounded-full bg-blush px-2.5 py-1 text-rose">{d.noShows} no-shows</span>
                         <span className="rounded-full bg-[#f1eee6] px-2.5 py-1 text-ink">Wait {mins(d.averageWaitMinutes)}</span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
+              )}
+              {openDept && stats.byDepartment.find((d) => d.departmentId === openDept) && (
+                <div className="mt-3"><DeptDetail dept={stats.byDepartment.find((d) => d.departmentId === openDept)} day={day} onClose={() => setOpenDept(null)} /></div>
               )}
             </section>
 
