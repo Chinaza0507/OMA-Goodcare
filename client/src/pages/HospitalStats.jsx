@@ -26,11 +26,12 @@ const ACTION = {
 const time = (iso) => new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }).format(new Date(iso))
 const mins = (n) => (n == null ? '—' : `${Math.round(n)} min`)
 
-function Tile({ label, value, tone = 'text-ink' }) {
+function Tile({ label, value, tone = 'text-ink', hint, className = '' }) {
   return (
-    <div className="rounded-[22px] bg-white p-5 ring-1 ring-line">
+    <div className={`rounded-[22px] bg-white p-5 ring-1 ring-line ${className}`}>
       <div className="text-sm font-semibold text-muted">{label}</div>
       <div className={`mt-1 font-display text-[34px] font-extrabold leading-none ${tone}`}>{value}</div>
+      {hint && <div className="mt-2 text-xs text-muted">{hint}</div>}
     </div>
   )
 }
@@ -69,11 +70,12 @@ export default function HospitalStats() {
 
         {stats && (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
               <Tile label="Bookings seen" value={tot?.patientsSeen ?? 0} tone="text-plum" />
-              <Tile label="Average wait" value={mins(tot?.averageWaitMinutes)} />
+              <Tile label="Average wait" value={mins(tot?.averageWaitMinutes)} hint="From arriving to being called" />
               <Tile label="Walk-ins logged" value={tot?.walkIns ?? 0} />
               <Tile label="No-shows" value={tot?.noShows ?? 0} tone="text-rose" />
+              <Tile label="Deposits kept" value={`₦${(tot?.depositsKeptNaira ?? 0).toLocaleString('en-NG')}`} tone="text-[#2E8B57]" hint="From no-shows and late cancellations" className="col-span-2 md:col-span-1" />
             </div>
 
             <section className="overflow-x-auto rounded-[24px] bg-white p-5 ring-1 ring-line">

@@ -196,6 +196,8 @@ describe('front desk', () => {
     expect(await code(t.mutation(api.hospital.noShow, { token: desk, id: r.appointment.id }))).toBe('grace_not_ended')
     vi.setSystemTime(at('09:11'))
     expect((await t.mutation(api.hospital.noShow, { token: desk, id: r.appointment.id })).depositStatus).toBe('forfeited')
+    const stats = await t.query(api.hospital.staffStats, { token: desk })
+    expect(stats.totals.depositsKeptNaira).toBe(300)
   })
 
   test("walk-ins are logged for the day but never enter the booking line", async () => {

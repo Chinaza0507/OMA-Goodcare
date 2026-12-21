@@ -94,6 +94,8 @@ export const staffStats = query({
         noShowRate: booked > 0 ? Math.round((bookedNoShows / booked) * 1000) / 10 : null,
         averageWaitMinutes: avg(rows.filter((r) => r.calledAt && r.arrivedAt).map((r) => (r.calledAt! - r.arrivedAt!) / 60_000)),
         averageVisitMinutes: avg(rows.filter((r) => r.status === 'seen' && r.finishedAt && r.calledAt).map((r) => (r.finishedAt! - r.calledAt!) / 60_000)),
+        // ₦300 deposits the hospital keeps: no-shows and cancellations less than 2 hours before.
+        depositsKeptNaira: rows.filter((r) => r.depositStatus === 'forfeited').reduce((s, r) => s + r.depositNaira, 0),
       }
     }
     return {
