@@ -14,15 +14,15 @@ export default function HospitalShell({ children, actions }) {
   return (
     <div className="min-h-screen bg-cream">
       <header className="sticky top-0 z-30 bg-[#2f1563] text-white shadow-[0_6px_24px_rgba(20,6,40,0.25)]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 lg:px-8">
-          <Link to="/hospital/home" className="flex items-center gap-2.5 text-white no-underline">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap lg:gap-x-6 lg:px-8">
+          <Link to="/hospital/home" className="flex min-w-0 shrink items-center gap-2.5 text-white no-underline">
             <Logo width={34} />
-            <span className="flex flex-col leading-tight">
-              <b className="font-display text-[15px]">{clinic?.name ?? user?.name}</b>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <b className="truncate font-display text-[15px]">{clinic?.name ?? user?.name}</b>
               <span className="text-xs text-[#cdb9e8]">{user?.role === 'manager' ? 'Manager' : `Front desk · ${user?.name ?? ''}`}</span>
             </span>
           </Link>
-          <nav aria-label="Hospital" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto px-1 sm:order-none sm:w-auto">
+          <nav aria-label="Hospital" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto px-1 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
             {NAV.filter(([, , , role]) => !role || user?.role === role).map(([to, label, icon]) => (
               <NavLink key={to} to={to}
                 className={({ isActive }) => `flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold no-underline ${isActive ? 'bg-white text-[#2f1563]' : 'text-white/85 hover:bg-white/10'}`}>
@@ -38,7 +38,7 @@ export default function HospitalShell({ children, actions }) {
               </a>
             )}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {actions}
             <button type="button" onClick={logout} title="Log out" aria-label="Log out"
               className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/25 bg-transparent text-white hover:bg-white/10">
