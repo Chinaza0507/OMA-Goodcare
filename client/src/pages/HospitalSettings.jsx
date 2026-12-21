@@ -67,6 +67,8 @@ function ServiceForm({ value, onChange, onSubmit, onCancel, busy, submitText }) 
   )
 }
 
+const ampm = (hhmm) => { if (!hhmm) return ''; const [h, m] = hhmm.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}` }
+
 export default function HospitalSettings() {
   const { user, checking, refresh } = useAuth()
   const [data, setData] = useState(null)
@@ -179,7 +181,7 @@ export default function HospitalSettings() {
                       <div className="flex flex-wrap items-start gap-3">
                         <span className="min-w-0 flex-1">
                           <b className="block text-[17px]">{d.name}{!d.active && <span className="ml-2 rounded-full bg-[#f1edf3] px-2 py-0.5 text-xs text-muted">Off</span>}</b>
-                          <span className="text-sm text-muted">Bookings: {daysText(d.bookingDays)} · {d.opensAt}–{d.closesAt}</span>
+                          <span className="text-sm text-muted">Bookings: {daysText(d.bookingDays)} · {ampm(d.opensAt)} – {ampm(d.closesAt)}</span>
                         </span>
                         <button type="button" onClick={() => setEditDept({ id: d.id, name: d.name, bookingDays: d.bookingDays, opensAt: d.opensAt, closesAt: d.closesAt })} className={`${ghost} text-plum`}>Edit</button>
                         <button type="button" disabled={busy === `t${d.id}`} onClick={() => run(`t${d.id}`, () => api(`/manager/departments/${d.id}`, { method: 'PATCH', body: { active: !d.active } }), d.active ? `${d.name} turned off.` : `${d.name} turned on.`)}
