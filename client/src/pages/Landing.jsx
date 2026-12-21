@@ -25,7 +25,7 @@ function Welcome({ words }) {
     const id = setInterval(() => setI((n) => (n + 1) % words.length), 2500)
     return () => clearInterval(id)
   }, [words.length])
-  return <div key={i} aria-hidden="true" className="oma-word h-[1.4em] font-hand text-[34px] font-semibold leading-[1.4] text-rose">{words[i]}</div>
+  return <div key={i} aria-hidden="true" className="oma-word h-[1.4em] px-4 font-hand text-[34px] font-semibold leading-[1.4] text-rose">{words[i]}</div>
 }
 
 // Adds .is-in when the element scrolls into view (once), for the step animation.
